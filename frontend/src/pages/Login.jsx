@@ -7,6 +7,7 @@ import AuthLayout from "../components/AuthLayout";
 function Login() {
   const navigate = useNavigate();
   const location = useLocation();
+  // Read the one-time banner passed from Register via router state.
   const successMessage = location.state?.successMessage || "";
 
   const [email, setEmail] = useState("");

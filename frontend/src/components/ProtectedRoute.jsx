@@ -9,6 +9,7 @@ function ProtectedRoute() {
   const [status, setStatus] = useState("loading");
 
   useEffect(() => {
+    // Guard against setting state if the component unmounts mid-request.
     let active = true;
 
     async function checkAuth() {

@@ -15,6 +15,7 @@ function validate(schema) {
       });
     }
 
+    // Pass Zod's trimmed and coerced values forward instead of raw input.
     req.body = result.data;
     next();
   };

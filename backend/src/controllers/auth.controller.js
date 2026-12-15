@@ -11,6 +11,7 @@ const {
 const SALT_ROUNDS = 10;
 const ONE_HOUR_MS = 60 * 60 * 1000;
 
+// Shared flags so clearCookie in logout matches the cookie set during login.
 function getCookieOptions() {
   return {
     httpOnly: true,
@@ -52,6 +53,7 @@ async function login(req, res, next) {
     const { email, password } = req.body;
     const user = findUserByEmail(email);
 
+    // Return the same message for both failures so attackers cannot enumerate emails.
     if (!user) {
       return res.status(401).json({ message: "Invalid email or password" });
     }
@@ -88,6 +90,7 @@ function logout(req, res) {
 
 function me(req, res) {
   const user = findUserById(req.userId);
+  // Handle valid JWTs whose user record no longer exists.
   if (!user) {
     return res.status(401).json({ message: "Please log in to continue" });
   }

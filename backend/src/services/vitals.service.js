@@ -33,6 +33,7 @@ function randomInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
+// Produce an abnormal reading ~30% of the time so warning states can be tested.
 function buildSyncReading(latestReading) {
   const isAbnormal = Math.random() < 0.3;
   const heartRateBpm = isAbnormal ? randomInt(101, 125) : randomInt(60, 89);

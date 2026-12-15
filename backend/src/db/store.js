@@ -4,6 +4,7 @@ const path = require("path");
 const seedReadings = require("./vitals_seed.json");
 const { getOverallStatus } = require("../services/vitals.service");
 
+// Persist to data.json so a real DB can replace this single file later.
 const DATA_FILE = path.join(__dirname, "data.json");
 
 function loadData() {
@@ -72,6 +73,7 @@ function copySeedReadingsForUser(userId) {
       spo2Percent: seed.spo2Percent,
       steps: seed.steps,
       sleepHours: seed.sleepHours,
+      // Recompute status from thresholds instead of trusting precomputed seed values.
       status: getOverallStatus(seed),
     });
   }

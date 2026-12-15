@@ -42,6 +42,7 @@ function Dashboard() {
       const data = await request("/api/vitals/latest");
       setReading(data);
     } catch (err) {
+      // Redirect to login if the session cookie expired or the server lost state.
       if (err.status === 401) {
         navigate("/login", { replace: true });
         return;
@@ -64,6 +65,7 @@ function Dashboard() {
       const data = await request("/api/vitals/sync", { method: "POST" });
       setReading(data);
     } catch (err) {
+      // Redirect to login if the session cookie expired or the server lost state.
       if (err.status === 401) {
         navigate("/login", { replace: true });
         return;

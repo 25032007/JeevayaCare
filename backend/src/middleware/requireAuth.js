@@ -1,6 +1,7 @@
 const jwt = require("jsonwebtoken");
 
 function requireAuth(req, res, next) {
+  // Read JWT from an HTTP-only cookie rather than localStorage to protect against XSS.
   const token = req.cookies.token;
   if (!token) {
     return res.status(401).json({ message: "Please log in to continue" });
