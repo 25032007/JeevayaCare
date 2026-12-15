@@ -2,9 +2,9 @@
 
 An end-to-end health vitals prototype for elderly users, built for the JeevayaCare Software Engineer Intern assignment (Round 2). Users can register, sign in, view their latest health readings with clear status indicators, and simulate syncing new wearable readings.
 
-| Login | Dashboard (warning reading) | Dashboard (mobile) |
-| --- | --- | --- |
-| ![Login page](docs/screenshots/login.png) | ![Dashboard with a warning reading](docs/screenshots/dashboard-warning.png) | ![Mobile dashboard](docs/screenshots/dashboard-mobile.png) |
+| Login | Dashboard (warning reading) |
+| --- | --- |
+| ![Login page](docs/screenshots/login.png) | ![Dashboard with a warning reading](docs/screenshots/Dashboard-Warning.png) |
 
 ## Tech Stack
 
