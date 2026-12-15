@@ -151,7 +151,6 @@ Overall reading status is `WARNING` if either Heart Rate or SpO2 is in the `dang
 - Uses a local JSON file (`data.json`) instead of a full database like PostgreSQL or SQLite (not suitable for concurrent production writes).
 - No refresh tokens (1-hour JWT expiry).
 - No automated tests.
-- No rate limiting or `helmet` security headers.
 - No vitals history view or charts.
 - SOS alerts and nurse booking are not implemented.
 
