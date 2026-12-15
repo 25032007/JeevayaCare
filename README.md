@@ -1,12 +1,84 @@
-# JeevayaCare
+# Healzy
 
-An end-to-end health vitals prototype for elderly users. Users can register, sign in, view their latest health readings with clear status indicators, and simulate syncing new wearable readings.
+An end-to-end health vitals prototype for elderly users, built for the JeevayaCare Software Engineer Intern assignment (Round 2). Users can register, sign in, view their latest health readings with clear status indicators, and simulate syncing new wearable readings.
+
+| Login | Dashboard (warning reading) | Dashboard (mobile) |
+| --- | --- | --- |
+| ![Login page](docs/screenshots/login.png) | ![Dashboard with a warning reading](docs/screenshots/dashboard-warning.png) | ![Mobile dashboard](docs/screenshots/dashboard-mobile.png) |
 
 ## Tech Stack
 
 - **Frontend:** React 18, Vite, JavaScript, React Router, plain CSS, native `fetch`
 - **Backend:** Node.js, Express (CommonJS), Zod, bcrypt, jsonwebtoken, cookie-parser, dotenv
 - **Data:** JSON file store (`backend/src/db/data.json`) managed by `backend/src/db/store.js`, seeded from `backend/src/db/vitals_seed.json`
+
+## Architecture
+
+```mermaid
+flowchart TB
+  subgraph Browser["Browser - React + Vite"]
+    Pages["Pages: Login, Register, Dashboard"]
+    Guard["ProtectedRoute and Navbar"]
+    Api["api.js - fetch wrapper"]
+  end
+
+  subgraph Server["Express API - Node.js"]
+    Routes["Routes"]
+    Mw["Middleware: Zod validate, requireAuth JWT"]
+    Ctrl["Controllers"]
+    Svc["vitals.service - thresholds and sync logic"]
+    Store["db/store.js - all data access"]
+  end
+
+  Data[("data.json, seeded from vitals_seed.json")]
+
+  Pages --> Api
+  Guard --> Api
+  Api -->|"/api requests with HTTP-only cookie"| Routes
+  Routes --> Mw
+  Mw --> Ctrl
+  Ctrl --> Svc
+  Ctrl --> Store
+  Store --> Data
+```
+
+### Request flow: login to Simulate Sync
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant F as React app
+  participant B as Express API
+
+  U->>F: Submit login form
+  F->>B: POST /api/auth/login
+  B->>B: Zod validation and bcrypt compare
+  B-->>F: 200 and Set-Cookie token, HttpOnly, 1 hour
+  F->>B: GET /api/auth/me with cookie
+  B->>B: requireAuth verifies the JWT
+  B-->>F: user name for the navbar
+  F->>B: GET /api/vitals/latest
+  B-->>F: latest reading with status levels
+  U->>F: Click Simulate Sync
+  F->>B: POST /api/vitals/sync
+  B-->>F: new reading, stored for this user
+```
+
+### Project structure
+
+```
+backend/src
+  routes/        URL mapping only
+  controllers/   HTTP request and response handling
+  services/      vitals thresholds and sync logic
+  schemas/       Zod validation schemas
+  middleware/    validate, requireAuth, errorHandler
+  db/            store.js (data access) and vitals_seed.json
+frontend/src
+  pages/         Login, Register, Dashboard
+  components/    Navbar, AuthLayout, ProtectedRoute, VitalCard, FormField, Icon
+  api.js         fetch wrapper
+```
 
 ## Local Setup
 
@@ -67,10 +139,11 @@ Overall reading status is `WARNING` if either Heart Rate or SpO2 is in the `dang
 ## Architecture Decisions
 
 - **Layered backend:** Routes handle URL mapping only, controllers handle HTTP request/response, services hold pure business logic, and `db/store.js` owns all data access.
-- **JSON file store behind a repository boundary:** Because of the 24-hour time limit, data is persisted to `backend/src/db/data.json` via Node's built-in `fs` module and seeded from `vitals_seed.json`. All data access goes through exported functions in `store.js`, so it can be swapped for SQLite or PostgreSQL by changing only that file.
+- **JSON file store behind a repository boundary:** Because of the 24-hour time limit, data is kept in memory and persisted to `backend/src/db/data.json` via Node's built-in `fs` module, seeded from `vitals_seed.json`. All data access goes through exported functions in `store.js`, so it can be swapped for SQLite or PostgreSQL by changing only that file.
 - **JWT in an HTTP-only cookie:** Storing the token in an `httpOnly` cookie instead of `localStorage` protects it from XSS access.
 - **Vite dev proxy:** Proxying `/api` to `http://localhost:5000` makes the frontend and backend appear same-origin during development so cookies work without extra CORS setup.
-- **Accessible status indicators:** Readings never rely on colour alone; every status pairs colour with an icon and text label (`✔ Normal`, `⚠ Caution`, `▲ High`, `▼ Low`), alongside 18px body text, 48px vital values, and 52px minimum button height.
+- **Navbar and layouts:** `ProtectedRoute` loads the user once from `/api/auth/me` and renders the `Navbar` above the page, so every protected page gets the "Welcome <name>" header and a logout button. Login and Register share an `AuthLayout`.
+- **Accessible status indicators:** Readings never rely on colour alone; every status pairs colour with an icon and a text label (Normal, Caution, High, Low). The UI uses 17px body text, 38px vital values, 48px minimum button height, a high-contrast palette, a visible focus ring, a skip-to-content link and loading skeletons.
 - **Seed readings per new user:** Registering copies the 3 seed readings for the new user so the dashboard immediately has realistic baseline data to view and sync from.
 
 ## Trade-offs Made in 24 Hours
@@ -84,7 +157,22 @@ Overall reading status is `WARNING` if either Heart Rate or SpO2 is in the `dang
 
 ## How I Used AI Tools
 
-*[Placeholder: Describe honestly how you used AI tools during this assignment—for example, what you generated, what you reviewed, and what you tested yourself.]*
+**AI helped with**
+- Drafting code (backend structure, Zod schemas, React components) that I then reviewed, tested and edited.
+- A UI redesign pass: palette, fonts, SVG icons, a status summary card, a split login/register layout and the navbar.
+- A code review and an end-to-end API test (register, login, protected routes, sync).
+
+**Decisions I made myself**
+- Storage: a JSON file store (kept in memory, saved to `data.json`) behind a single `store.js` layer, chosen because of the 24-hour limit. It can be replaced with SQLite or PostgreSQL by changing only that file.
+- AI suggested storing the JWT in localStorage. I chose an HTTP-only cookie instead, because JavaScript cannot read it, which protects the token from XSS.
+- The caution ranges (heart rate 90–100 bpm, SpO2 94–95%) are my own assumption for early warnings. The abnormal thresholds (> 100 bpm, < 94%) come from the task.
+
+**How I checked it**
+- Tested wrong passwords, a duplicate email, invalid fields and protected endpoints without a cookie.
+- Ran the full flow (Register → Login → Dashboard → Simulate Sync → Logout) in the browser at desktop and mobile widths.
+- Checked that passwords are stored as bcrypt hashes and that no secrets are committed.
+
+I read through the code and can walk through any part of it.
 
 ## Test Accounts
 
