@@ -1,10 +1,16 @@
 # Healzy
 
-An end-to-end health vitals prototype for elderly users, built for the JeevayaCare Software Engineer Intern assignment (Round 2). Users can register, sign in, view their latest health readings with clear status indicators, and simulate syncing new wearable readings.
+Healzy is a small vitals dashboard designed around one user: an elderly person who just wants to know "Am I okay today?". Log in, see heart rate, SpO2, steps and sleep, and get one clear status at the top. Anything abnormal is flagged with an icon and text, not just a colour.
+
+Built for the JeevayaCare Software Engineer Intern assignment (Round 2) in 24 hours.
 
 | Login | Dashboard (warning reading) |
 | --- | --- |
 | ![Login page](docs/screenshots/login.png) | ![Dashboard with a warning reading](docs/screenshots/Dashboard-Warning.png) |
+
+## How the vitals work (simulated)
+
+There is no real wearable connected. New users get the 3 readings from `vitals_seed.json`. **Simulate Sync** creates a new reading: about 30% of the time it is abnormal (HR 101–125, SpO2 88–93), otherwise normal. Steps only go up. Only `store.js` would need to change to read from a real device or API.
 
 ## Tech Stack
 
@@ -168,11 +174,5 @@ Overall reading status is `WARNING` if either Heart Rate or SpO2 is in the `dang
 
 **How I checked it**
 - Tested wrong passwords, a duplicate email, invalid fields and protected endpoints without a cookie.
-- Ran the full flow (Register → Login → Dashboard → Simulate Sync → Logout) in the browser at desktop and mobile widths.
+- Ran the full flow (Register → Login → Dashboard → Simulate Sync → Logout) in the browser on desktop.
 - Checked that passwords are stored as bcrypt hashes and that no secrets are committed.
-
-I read through the code and can walk through any part of it.
-
-## Test Accounts
-
-None — register a new user on `/register` to create an account and receive the initial seed readings.
