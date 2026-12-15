@@ -1,27 +1,32 @@
-function getBadgeLabel(level, dangerLabel) {
+import Icon from "./Icon";
+
+function getBadge(level, dangerDirection) {
   if (level === "normal") {
-    return "✔ Normal";
+    return { icon: "check", text: "Normal" };
   }
   if (level === "caution") {
-    return "⚠ Caution";
+    return { icon: "alert", text: "Caution" };
   }
   if (level === "danger") {
-    return dangerLabel || "▲ High";
+    return dangerDirection === "low"
+      ? { icon: "down", text: "Low" }
+      : { icon: "up", text: "High" };
   }
-  return "";
+  return null;
 }
 
-function VitalCard({ label, value, unit, level, icon, dangerLabel }) {
+// level is optional: steps and sleep have no thresholds, so no badge is shown.
+function VitalCard({ label, value, unit, level, icon, dangerDirection }) {
   const cardClass = level ? `vital-card vital-card-${level}` : "vital-card";
-  const badgeLabel = getBadgeLabel(level, dangerLabel);
+  const badge = getBadge(level, dangerDirection);
 
   return (
     <article className={cardClass}>
-      <div className="vital-header">
-        <span className="vital-label">
-          {icon && <span aria-hidden="true">{icon}</span>}
-          <span>{label}</span>
+      <div className="vital-label">
+        <span className="vital-icon">
+          <Icon name={icon} size={24} />
         </span>
+        <span>{label}</span>
       </div>
 
       <div className="vital-reading">
@@ -29,9 +34,10 @@ function VitalCard({ label, value, unit, level, icon, dangerLabel }) {
         {unit && <span className="vital-unit">{unit}</span>}
       </div>
 
-      {level && (
+      {badge && (
         <span className={`status-badge status-badge-${level}`}>
-          {badgeLabel}
+          <Icon name={badge.icon} size={16} />
+          {badge.text}
         </span>
       )}
     </article>

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { request } from "../api";
 import FormField from "../components/FormField";
+import AuthLayout from "../components/AuthLayout";
 
 function Login() {
   const navigate = useNavigate();
@@ -36,61 +37,58 @@ function Login() {
   }
 
   return (
-    <main className="page-center">
-      <section className="card" aria-labelledby="login-heading">
-        <h1 id="login-heading" className="brand-title">
-          JeevayaCare
-        </h1>
-        <p className="page-subtitle">Sign in to your account</p>
+    <AuthLayout
+      title="Welcome back"
+      subtitle="Sign in to see how you are doing today."
+      headingId="login-heading"
+    >
+      {successMessage && (
+        <div className="banner banner-success" role="status">
+          {successMessage}
+        </div>
+      )}
 
-        {successMessage && (
-          <div className="banner banner-success" role="status">
-            {successMessage}
-          </div>
-        )}
+      {errorMessage && (
+        <div className="banner banner-error" role="alert">
+          {errorMessage}
+        </div>
+      )}
 
-        {errorMessage && (
-          <div className="banner banner-error" role="alert">
-            {errorMessage}
-          </div>
-        )}
+      <form className="form" onSubmit={handleSubmit} noValidate>
+        <FormField
+          id="email"
+          label="Email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          error={fieldErrors.email}
+          autoComplete="email"
+          required
+        />
+        <FormField
+          id="password"
+          label="Password"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={fieldErrors.password}
+          autoComplete="current-password"
+          required
+        />
 
-        <form className="form" onSubmit={handleSubmit} noValidate>
-          <FormField
-            id="email"
-            label="Email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            error={fieldErrors.email}
-            autoComplete="email"
-            required
-          />
-          <FormField
-            id="password"
-            label="Password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            error={fieldErrors.password}
-            autoComplete="current-password"
-            required
-          />
+        <button
+          type="submit"
+          className="btn btn-primary"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Signing in..." : "Sign In"}
+        </button>
+      </form>
 
-          <button
-            type="submit"
-            className="btn btn-primary"
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? "Signing in..." : "Sign In"}
-          </button>
-        </form>
-
-        <p className="form-footer">
-          New to JeevayaCare? <Link to="/register">Create an account</Link>
-        </p>
-      </section>
-    </main>
+      <p className="form-footer">
+        New to Healzy? <Link to="/register">Create an account</Link>
+      </p>
+    </AuthLayout>
   );
 }
 

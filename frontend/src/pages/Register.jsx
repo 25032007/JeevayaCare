@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { request } from "../api";
 import FormField from "../components/FormField";
+import AuthLayout from "../components/AuthLayout";
 
 function Register() {
   const navigate = useNavigate();
@@ -44,49 +45,48 @@ function Register() {
   }
 
   return (
-    <main className="page-center">
-      <section className="card" aria-labelledby="register-heading">
-        <h1 id="register-heading" className="brand-title">
-          JeevayaCare
-        </h1>
-        <p className="page-subtitle">Create your account</p>
+    <AuthLayout
+      title="Create your account"
+      subtitle="It only takes a minute to get started."
+      headingId="register-heading"
+    >
+      {errorMessage && (
+        <div className="banner banner-error" role="alert">
+          {errorMessage}
+        </div>
+      )}
 
-        {errorMessage && (
-          <div className="banner banner-error" role="alert">
-            {errorMessage}
-          </div>
-        )}
-
-        <form className="form" onSubmit={handleSubmit} noValidate>
-          <FormField
-            id="fullName"
-            label="Full Name"
-            value={fullName}
-            onChange={(e) => setFullName(e.target.value)}
-            error={fieldErrors.fullName}
-            autoComplete="name"
-            required
-          />
-          <FormField
-            id="email"
-            label="Email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            error={fieldErrors.email}
-            autoComplete="email"
-            required
-          />
-          <FormField
-            id="password"
-            label="Password"
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            error={fieldErrors.password}
-            autoComplete="new-password"
-            required
-          />
+      <form className="form" onSubmit={handleSubmit} noValidate>
+        <FormField
+          id="fullName"
+          label="Full Name"
+          value={fullName}
+          onChange={(e) => setFullName(e.target.value)}
+          error={fieldErrors.fullName}
+          autoComplete="name"
+          required
+        />
+        <FormField
+          id="email"
+          label="Email"
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          error={fieldErrors.email}
+          autoComplete="email"
+          required
+        />
+        <FormField
+          id="password"
+          label="Password"
+          type="password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+          error={fieldErrors.password}
+          autoComplete="new-password"
+          required
+        />
+        <div className="form-row">
           <FormField
             id="age"
             label="Age"
@@ -108,21 +108,21 @@ function Register() {
             inputMode="numeric"
             required
           />
+        </div>
 
-          <button
-            type="submit"
-            className="btn btn-primary"
-            disabled={isSubmitting}
-          >
-            {isSubmitting ? "Creating account..." : "Create Account"}
-          </button>
-        </form>
+        <button
+          type="submit"
+          className="btn btn-primary"
+          disabled={isSubmitting}
+        >
+          {isSubmitting ? "Creating account..." : "Create Account"}
+        </button>
+      </form>
 
-        <p className="form-footer">
-          Already have an account? <Link to="/login">Sign in</Link>
-        </p>
-      </section>
-    </main>
+      <p className="form-footer">
+        Already have an account? <Link to="/login">Sign in</Link>
+      </p>
+    </AuthLayout>
   );
 }
 

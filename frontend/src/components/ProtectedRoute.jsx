@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Navigate, Outlet } from "react-router-dom";
 import { request } from "../api";
+import Navbar from "./Navbar";
 
 // Real protection is on the backend; this is only for navigation.
 function ProtectedRoute() {
@@ -42,7 +43,12 @@ function ProtectedRoute() {
     return <Navigate to="/login" replace />;
   }
 
-  return <Outlet context={{ user }} />;
+  return (
+    <>
+      <Navbar user={user} />
+      <Outlet context={{ user }} />
+    </>
+  );
 }
 
 export default ProtectedRoute;
